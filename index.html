@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ĐỪNG TRẢ LỜI...</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nosifer&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background-color: #000;
+            color: #b30000; /* Màu đỏ máu */
+            font-family: 'Share Tech Mono', monospace;
+            height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden;
+            user-select: none;
+            cursor: none; /* Ẩn chuột cho ghê */
+        }
+
+        /* Hiệu ứng nhiễu TV cũ */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Màn hình chính */
+        #container {
+            z-index: 10;
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-family: 'Nosifer', cursive;
+            font-size: 3rem;
+            text-shadow: 0 0 10px red;
+            animation: pulse 2s infinite;
+        }
+
+        /* Khung câu hỏi */
+        #question-box {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            min-height: 100px;
+            color: #fff;
+            text-shadow: 2px 2px 5px #ff0000;
+        }
+
+        /* Ô nhập liệu */
+        input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #b30000;
+            color: #ff0000;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            width: 100%;
+            padding: 10px;
+            outline: none;
+        }
+
+        /* Nút bấm */
+        button {
+            margin-top: 30px;
+            background: #330000;
+            color: red;
+            border: 1px solid red;
+            padding: 15px 40px;
+            font-family: 'Nosifer', cursive;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: red;
+            color: black;
+            box-shadow: 0 0 20px red;
+        }
+
+        /* JUMPSCARE */
+        #jumpscare {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black url('scary-face.jpg') no-repeat center center/cover;
+            z-index: 9999;
+        }
+
+        /* Máu chảy (Overlay) */
+        #blood-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 100px rgba(180, 0, 0, 0.8);
+            pointer-events: none;
+            z-index: 5;
+            animation: breathe 4s infinite;
+        }
+
+        @keyframes pulse { 0% { opacity: 0.8; } 50% { opacity: 1; text-shadow: 0 0 20px red; } 100% { opacity: 0.8; } }
+        @keyframes breathe { 0% { box-shadow: inset 0 0 50px rgba(100, 0, 0, 0.5); } 50% { box-shadow: inset 0 0 150px rgba(255, 0, 0, 0.9); } 100% { box-shadow: inset 0 0 50px rgba(100, 0, 0, 0.5); } }
+        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+
+        .shaking { animation: shake 0.5s; animation-iteration-count: infinite; }
+    </style>
+</head>
+<body>
+
+    <div id="blood-overlay"></div>
+    
+    <div id="jumpscare"></div>
+
+    <div id="container">
+        <h1 id="main-title">THE RED ROOM</h1>
+        <div id="game-area" style="display:none;">
+            <div id="question-box">...</div>
+            <input type="text" id="answer-inp" placeholder="Trả lời..." autocomplete="off">
+            <p style="font-size:12px; opacity:0.5">Nhấn Enter để tiếp tục...</p>
+        </div>
+        
+        <button id="start-btn" onclick="startGame()">BƯỚC VÀO</button>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="bg-sound.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="scream-sound">
+        <source src="scream.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // DANH SÁCH 30 CÂU HỎI TÂM LÝ KINH DỊ
+        const questions = [
+            "Tên của bạn là gì?",
+            "Bạn có đang ở một mình không?",
+            "Bây giờ là mấy giờ rồi?",
+            "Bạn có tin vào ma quỷ không?",
+            "Bạn có thích màu đỏ không?",
+            "Bạn có cảm thấy ai đang nhìn mình không?", // Câu 6
+            "Quay ra sau lưng đi... có gì không?",
+            "Đừng nhìn vào góc tường đó.",
+            "Bạn có thích tôi không?",
+            "Nếu tôi nói tôi đang ở dưới gầm giường bạn thì sao?", // Câu 10
+            "Bạn có sợ bóng tối không?",
+            "Máu có vị gì, bạn biết không?",
+            "Bạn đã bao giờ thấy người chết chưa?",
+            "Tại sao bạn lại khóa cửa?",
+            "Bạn có nghe thấy tiếng thở không?", // Câu 15
+            "Đừng trả lời câu này: Ai đang đứng sau ghế bạn?",
+            "Bạn có muốn chơi một trò chơi không?",
+            "Bạn có thích ở một mình mãi mãi không?",
+            "Cái bóng của bạn... nó vừa di chuyển đấy.",
+            "Bạn có thấy lạnh sống lưng không?", // Câu 20
+            "Nhìn kĩ vào màn hình đi...",
+            "Đôi mắt bạn đẹp lắm... tôi xin được không?",
+            "Đừng hét lên nhé.",
+            "Bạn nghĩ bạn sẽ sống được bao lâu nữa?",
+            "Có ai đó đang gõ cửa kìa.", // Câu 25
+            "Bạn có chắc là bạn đang tỉnh không?",
+            "Gương mặt bạn khi sợ hãi trông thế nào nhỉ?",
+            "Sắp kết thúc rồi...",
+            "Bạn có muốn nhìn thấy tôi không?",
+            "TẠM BIỆT..." // Câu 30
+        ];
+
+        let currentQ = 0;
+        const bgMusic = document.getElementById('bg-music');
+        const screamSound = document.getElementById('scream-sound');
+        const jumpImg = document.getElementById('jumpscare');
+        const qBox = document.getElementById('question-box');
+        const inp = document.getElementById('answer-inp');
+
+        // BẮT ĐẦU GAME
+        function startGame() {
+            document.getElementById('start-btn').style.display = 'none';
+            document.getElementById('main-title').style.display = 'none';
+            document.getElementById('game-area').style.display = 'block';
+            
+            // Bật nhạc nền (Yêu cầu tương tác người dùng mới chạy được)
+            bgMusic.volume = 0.5;
+            bgMusic.play().catch(e => console.log("Cần click để bật nhạc"));
+
+            // Full màn hình cho sợ
+            document.documentElement.requestFullscreen().catch(e=>{});
+
+            typeWriter(questions[0]);
+        }
+
+        // HIỆU ỨNG GÕ CHỮ (Typewriter)
+        function typeWriter(text) {
+            qBox.innerHTML = "";
+            let i = 0;
+            let speed = 100; // Tốc độ gõ
+            inp.style.display = 'none'; // Ẩn ô nhập khi đang gõ
+
+            function type() {
+                if (i < text.length) {
+                    qBox.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    inp.style.display = 'block';
+                    inp.focus();
+                }
+            }
+            type();
+        }
+
+        // XỬ LÝ KHI NHẤN ENTER
+        inp.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                if(inp.value.trim() === "") return; // Không được để trống
+                
+                // Logic Jumpscare ngẫu nhiên hoặc theo kịch bản
+                handleLogic(currentQ);
+                
+                currentQ++;
+                inp.value = ""; // Xóa ô nhập
+
+                if (currentQ < questions.length) {
+                    // Delay một chút cho hồi hộp
+                    qBox.innerHTML = "...";
+                    setTimeout(() => {
+                        typeWriter(questions[currentQ]);
+                    }, 1500);
+                } else {
+                    // KẾT THÚC -> JUMPSCARE CUỐI CÙNG
+                    triggerJumpscare();
+                }
+            }
+        });
+
+        // HÀM XỬ LÝ KỊCH BẢN HÙ DỌA
+        function handleLogic(index) {
+            // Index bắt đầu từ 0 (Câu 1 là index 0)
+            
+            // Câu 6: Rung màn hình nhẹ
+            if(index === 5) {
+                document.body.classList.add('shaking');
+                setTimeout(()=>document.body.classList.remove('shaking'), 2000);
+            }
+
+            // Câu 10: Jumpscare chớp nhoáng (0.2 giây)
+            if(index === 9) {
+                triggerMiniJump();
+            }
+
+            // Câu 20: Tắt nhạc nền đột ngột
+            if(index === 19) {
+                bgMusic.pause();
+            }
+
+            // Câu 22: Nhạc nền bật lại to hơn + Tiếng cười (nếu có file)
+            if(index === 21) {
+                bgMusic.play();
+                bgMusic.volume = 1.0;
+            }
+
+            // Câu 28: Màn hình đỏ lòm
+            if(index === 27) {
+                document.body.style.backgroundColor = "#500";
+            }
+        }
+
+        // JUMPSCARE NHỎ (Flash)
+        function triggerMiniJump() {
+            jumpImg.style.display = 'block';
+            screamSound.volume = 0.5;
+            screamSound.currentTime = 0;
+            screamSound.play();
+            setTimeout(() => {
+                jumpImg.style.display = 'none';
+            }, 200); // Chỉ hiện 0.2s
+        }
+
+        // JUMPSCARE LỚN (Kết thúc)
+        function triggerJumpscare() {
+            qBox.innerHTML = "";
+            inp.style.display = 'none';
+            
+            // Hét to
+            screamSound.volume = 1.0;
+            screamSound.play();
+            
+            // Hiện ảnh
+            jumpImg.style.display = 'block';
+            
+            // Rung lắc dữ dội
+            document.body.classList.add('shaking');
+
+            // Không tắt nữa, bắt người dùng phải Alt+F4 hoặc đóng tab
+            // Để lại dòng chữ ám ảnh
+            setTimeout(() => {
+                jumpImg.style.display = 'none';
+                document.body.style.background = "red";
+                document.body.innerHTML = "<h1 style='color:black; font-size:5rem'>TÔI ĐÃ TÌM THẤY BẠN</h1>";
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>
